@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Dopamine Nudge</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Noto+Sans+JP:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ══ THEME TOKENS ══ */
+[data-theme="dark"] {
+  --bg:        #0c0b0a;
+  --sur1:      #161513;
+  --sur2:      #1e1c1a;
+  --sur3:      #252320;
+  --bor1:      rgba(255,255,255,0.06);
+  --bor2:      rgba(255,255,255,0.12);
+  --bor3:      rgba(255,255,255,0.20);
+  --tx1:       #f0ece4;
+  --tx2:       #9a9488;
+  --tx3:       #5a5650;
+  --red:       #e8401a;
+  --red-s:     rgba(232,64,26,0.18);
+  --red-b:     rgba(232,64,26,0.30);
+  --blue:      #4a8ff5;
+  --blue-s:    rgba(74,143,245,0.15);
+  --green:     #2ec87a;
+  --green-s:   rgba(46,200,122,0.14);
+  --amber:     #f0b429;
+  --amber-s:   rgba(240,180,41,0.14);
+  --purple:    #a67ef5;
+  --purple-s:  rgba(166,126,245,0.14);
+  --teal:      #2dd4bf;
+  --teal-s:    rgba(45,212,191,0.13);
+  --nav-blur:  blur(20px);
+  --shadow:    0 8px 32px rgba(0,0,0,0.5);
+  --shadow-sm: 0 2px 12px rgba(0,0,0,0.4);
+}
+[data-theme="light"] {
+  --bg:        #f4f1eb;
+  --sur1:      #ffffff;
+  --sur2:      #f8f5ef;
+  --sur3:      #ede9e0;
+  --bor1:      rgba(0,0,0,0.06);
+  --bor2:      rgba(0,0,0,0.11);
+  --bor3:      rgba(0,0,0,0.20);
+  --tx1:       #1a1815;
+  --tx2:       #6b6660;
+  --tx3:       #b0ab9e;
+  --red:       #d13a14;
+  --red-s:     rgba(209,58,20,0.10);
+  --red-b:     rgba(209,58,20,0.20);
+  --blue:      #2563eb;
+  --blue-s:    rgba(37,99,235,0.10);
+  --green:     #16a34a;
+  --green-s:   rgba(22,163,74,0.10);
+  --amber:     #d97706;
+  --amber-s:   rgba(217,119,6,0.10);
+  --purple:    #7c3aed;
+  --purple-s:  rgba(124,58,237,0.10);
+  --teal:      #0d9488;
+  --teal-s:    rgba(13,148,136,0.10);
+  --nav-blur:  blur(20px);
+  --shadow:    0 8px 32px rgba(0,0,0,0.12);
+  --shadow-sm: 0 2px 12px rgba(0,0,0,0.08);
+}
+
+/* ══ BASE ══ */
+html, body {
+  height: 100%; width: 100%;
+  background: var(--bg);
+  color: var(--tx1);
+  font-family: 'Noto Sans JP', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  transition: background 0.3s, color 0.3s;
+}
+
+.app {
+  display: flex; flex-direction: column;
+  height: 100vh; max-width: 480px;
+  margin: 0 auto; position: relative;
+  overflow: hidden;
+}
+
+/* ══ TOPBAR ══ */
+.topbar {
+  flex-shrink: 0;
+  padding: 14px 18px 10px;
+  border-bottom: 1px solid var(--bor1);
+  display: flex; align-items: center;
+  justify-content: space-between;
+  background: var(--sur1);
+  transition: background 0.3s, border-color 0.3s;
+}
+.brand {
+  font-family: 'Syne', sans-serif;
+  font-size: 20px; font-weight: 800;
+  letter-spacing: -0.03em; color: var(--tx1);
+}
+.brand em { font-style: normal; color: var(--red); }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+.topdate {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; color: var(--tx3);
+}
+.theme-btn {
+  width: 36px; height: 20px;
+  background: var(--sur3); border: 1px solid var(--bor2);
+  border-radius: 99px; cursor: pointer;
+  position: relative; transition: all 0.25s;
+  flex-shrink: 0;
+}
+.theme-thumb {
+  position: absolute; top: 2px; left: 2px;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--tx2); transition: all 0.25s;
+}
+[data-theme="light"] .theme-thumb { transform: translateX(16px); background: var(--amber); }
+[data-theme="light"] .theme-btn { background: var(--amber-s); border-color: var(--amber); }
+
+/* ══ STREAK PILL ══ */
+.streak-bar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 18px;
+  background: var(--sur2);
+  border-bottom: 1px solid var(--bor1);
+  transition: background 0.3s;
+}
+.streak-pill {
+  display: flex; align-items: center; gap: 5px;
+  background: var(--amber-s); border: 1px solid var(--amber);
+  border-radius: 99px; padding: 3px 10px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; font-weight: 500; color: var(--amber);
+}
+.streak-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); }
+.streak-info { font-size: 11px; color: var(--tx3); }
+
+/* ══ SCROLL CONTENT ══ */
+.content {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 76px;
+  scrollbar-width: none;
+}
+.content::-webkit-scrollbar { display: none; }
+
+/* ══ TAB PANELS ══ */
+.panel { display: none; }
+.panel.active { display: block; animation: fadeUp 0.2s ease both; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ══ BOTTOM NAV ══ */
+.nav {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 480px; height: 64px;
+  background: rgba(var(--nav-bg-rgb, 22,21,19), 0.88);
+  backdrop-filter: var(--nav-blur);
+  -webkit-backdrop-filter: var(--nav-blur);
+  border-top: 1px solid var(--bor1);
+  display: flex; align-items: center; justify-content: space-around;
+  padding: 0 8px; z-index: 200;
+  transition: background 0.3s, border-color 0.3s;
+}
+[data-theme="light"] .nav { background: rgba(255,255,255,0.88); }
+.nav-btn {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; gap: 3px; cursor: pointer;
+  padding: 8px 0; border-radius: 12px; border: none;
+  background: none; transition: background 0.15s;
+}
+.nav-btn:hover { background: var(--sur2); }
+.nav-icon { font-size: 20px; color: var(--tx3); transition: all 0.2s; line-height: 1; }
+.nav-label { font-size: 10px; color: var(--tx3); font-weight: 500; letter-spacing: 0.04em; transition: color 0.2s; }
+.nav-btn.active .nav-icon { color: var(--red); transform: scale(1.15); }
+.nav-btn.active .nav-label { color: var(--red); }
+
+/* ══ SHARED COMPONENTS ══ */
+.sec-head {
+  padding: 18px 18px 10px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.sec-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 20px; font-weight: 700; letter-spacing: -0.02em;
+}
+.badge {
+  font-size: 11px; font-weight: 600; padding: 4px 10px;
+  border-radius: 99px; font-family: 'DM Mono', monospace;
+}
+.card {
+  background: var(--sur1); border: 1px solid var(--bor1);
+  border-radius: 18px; transition: border-color 0.15s, background 0.3s;
+}
+.card:hover { border-color: var(--bor2); }
+.divider { height: 1px; background: var(--bor1); margin: 4px 18px; }
+
+/* ══ TAB 1: NUDGE ══ */
+.filter-wrap {
+  display: flex; gap: 7px; padding: 0 18px 14px;
+  overflow-x: auto; scrollbar-width: none;
+}
+.filter-wrap::-webkit-scrollbar { display: none; }
+.chip {
+  flex-shrink: 0; font-size: 12px; font-weight: 500;
+  padding: 6px 13px; border-radius: 99px;
+  border: 1px solid var(--bor2); color: var(--tx2);
+  cursor: pointer; background: none;
+  transition: all 0.15s; font-family: 'Noto Sans JP', sans-serif;
+  white-space: nowrap;
+}
+.chip.on { background: var(--red); border-color: var(--red); color: #fff; }
+.nudge-wrap { padding: 0 16px; display: flex; flex-direction: column; gap: 10px; }
+.nudge-card {
+  background: var(--sur1); border: 1px solid var(--bor1);
+  border-radius: 18px; padding: 16px; transition: all 0.15s;
+}
+.nudge-card:hover { border-color: var(--bor2); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+.nc-top { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+.nc-icon {
+  width: 42px; height: 42px; border-radius: 13px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 19px; flex-shrink: 0;
+}
+.nc-scene {
+  font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--tx3); margin-bottom: 3px; font-family: 'Syne', sans-serif;
+}
+.nc-title { font-size: 14px; font-weight: 700; color: var(--tx1); line-height: 1.3; }
+.nc-desc { font-size: 12px; color: var(--tx2); line-height: 1.75; margin-bottom: 10px; }
+.nc-action {
+  border-radius: 11px; padding: 10px 13px;
+  display: flex; align-items: flex-start; gap: 8px;
+}
+.nc-action-tag {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; flex-shrink: 0; margin-top: 1px;
+  font-family: 'Syne', sans-serif;
+}
+.nc-action-body { font-size: 12px; line-height: 1.6; color: var(--tx1); }
+
+/* ══ TAB 2: CHECK ══ */
+.hero {
+  margin: 0 16px 14px;
+  background: var(--sur1); border: 1px solid var(--bor1);
+  border-radius: 20px; padding: 20px; position: relative; overflow: hidden;
+}
+.hero::after {
+  content: ''; position: absolute; top: -40px; right: -40px;
+  width: 140px; height: 140px; border-radius: 50%;
+  background: var(--green-s); pointer-events: none;
+}
+.hero-nums { display: flex; align-items: baseline; gap: 4px; margin-bottom: 6px; }
+.hero-big {
+  font-family: 'Syne', sans-serif; font-size: 54px; font-weight: 800;
+  line-height: 1; color: var(--green); letter-spacing: -0.05em;
+  transition: color 0.3s;
+}
+.hero-tot { font-size: 22px; color: var(--tx3); font-family: 'Syne', sans-serif; font-weight: 600; }
+.hero-msg { font-size: 13px; color: var(--tx2); margin-bottom: 14px; }
+.prog-track { height: 5px; background: var(--sur3); border-radius: 99px; overflow: hidden; }
+.prog-fill {
+  height: 100%; background: var(--green); border-radius: 99px;
+  transition: width 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.check-wrap { padding: 0 16px; display: flex; flex-direction: column; gap: 8px; }
+.ci {
+  background: var(--sur1); border: 1px solid var(--bor1);
+  border-radius: 14px; padding: 13px 16px;
+  display: flex; align-items: center; gap: 13px;
+  cursor: pointer; transition: all 0.15s; user-select: none;
+}
+.ci:hover { border-color: var(--bor2); transform: translateX(2px); }
+.ci.done { background: var(--green-s); border-color: rgba(46,200,122,0.25); }
+.ci-box {
+  width: 24px; height: 24px; border-radius: 8px;
+  border: 1.5px solid var(--bor3); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  background: var(--sur2);
+}
+.ci.done .ci-box { background: var(--green); border-color: var(--green); transform: scale(1.1); }
+.ci-tick {
+  width: 10px; height: 6px;
+  border-left: 2px solid #fff; border-bottom: 2px solid #fff;
+  transform: rotate(-45deg) translateY(-1px);
+  opacity: 0; transition: opacity 0.15s 0.06s;
+}
+.ci.done .ci-tick { opacity: 1; }
+.ci-body { flex: 1; }
+.ci-label { font-size: 14px; font-weight: 500; color: var(--tx1); transition: color 0.15s; }
+.ci.done .ci-label { color: var(--green); }
+.ci-sub { font-size: 11px; color: var(--tx3); margin-top: 1px; }
+.ci-pts {
+  font-family: 'DM Mono', monospace; font-size: 12px;
+  color: var(--tx3); flex-shrink: 0;
+}
+.ci.done .ci-pts { color: var(--green); }
+.reset-btn {
+  margin: 14px 16px 0; width: calc(100% - 32px);
+  padding: 12px; background: none; border: 1px solid var(--bor2);
+  border-radius: 13px; color: var(--tx3); font-size: 12px;
+  cursor: pointer; font-family: 'Noto Sans JP', sans-serif;
+  transition: all 0.15s; letter-spacing: 0.04em;
+}
+.reset-btn:hover { border-color: var(--bor3); color: var(--tx2); }
+
+/* ══ TAB 3: SOS ══ */
+.sos-alert {
+  margin: 0 16px 14px;
+  background: var(--red-s); border: 1px solid var(--red-b);
+  border-radius: 16px; padding: 14px 16px;
+  display: flex; gap: 10px; align-items: flex-start;
+}
+.sos-al-icon { font-size: 18px; flex-shrink: 0; }
+.sos-al-text { font-size: 13px; color: var(--tx2); line-height: 1.65; }
+.sos-al-text strong { color: var(--red); }
+.sos-list { padding: 0 16px; display: flex; flex-direction: column; gap: 10px; }
+.sos-card {
+  background: var(--sur1); border: 1px solid var(--bor1);
+  border-radius: 18px; padding: 16px;
+  display: flex; gap: 14px; align-items: flex-start;
+  transition: all 0.15s;
+}
+.sos-card:hover { border-color: var(--bor2); transform: translateY(-1px); }
+.sos-num {
+  width: 38px; height: 38px; border-radius: 11px;
+  background: var(--sur3); display: flex; align-items: center;
+  justify-content: center; font-family: 'Syne', sans-serif;
+  font-size: 16px; font-weight: 800; flex-shrink: 0; color: var(--tx3);
+  transition: all 0.2s;
+}
+.sos-card:hover .sos-num { background: var(--red-s); color: var(--red); }
+.sos-body { flex: 1; }
+.sos-title { font-size: 15px; font-weight: 700; margin-bottom: 5px; color: var(--tx1); }
+.sos-desc { font-size: 12px; color: var(--tx2); line-height: 1.75; }
+.sos-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+.sos-time {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; color: var(--tx3); background: var(--sur3);
+  padding: 4px 10px; border-radius: 99px;
+  font-family: 'DM Mono', monospace; font-weight: 500;
+}
+.timer-btn {
+  font-size: 11px; font-weight: 600; padding: 5px 12px;
+  border-radius: 99px; border: 1px solid var(--bor2);
+  background: none; color: var(--tx2); cursor: pointer;
+  font-family: 'DM Mono', monospace; transition: all 0.15s;
+}
+.timer-btn:hover { background: var(--red-s); border-color: var(--red); color: var(--red); }
+.timer-btn.running { background: var(--red-s); border-color: var(--red); color: var(--red); }
+.principle-card {
+  margin: 16px 16px 0;
+  background: var(--sur1); border: 1px solid var(--bor1);
+  border-radius: 18px; padding: 18px;
+}
+.pr-label {
+  font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--red); font-family: 'Syne', sans-serif; font-weight: 700;
+  margin-bottom: 8px;
+}
+.pr-body { font-size: 13px; color: var(--tx2); line-height: 1.8; }
+.pr-body strong { color: var(--tx1); }
+
+/* ══ TAB 4: STATS ══ */
+.stats-grid { padding: 0 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.stat-card {
+  background: var(--sur1); border: 1px solid var(--bor1);
+  border-radius: 18px; padding: 16px; transition: background 0.3s;
+}
+.stat-label {
+  font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--tx3); font-family: 'Syne', sans-serif; margin-bottom: 8px;
+}
+.stat-val {
+  font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 800;
+  letter-spacing: -0.04em; line-height: 1;
+}
+.stat-sub { font-size: 11px; color: var(--tx3); margin-top: 4px; }
+.week-grid { padding: 0 16px; margin-bottom: 14px; }
+.week-card {
+  background: var(--sur1); border: 1px solid var(--bor1);
+  border-radius: 18px; padding: 16px;
+}
+.week-title {
+  font-size: 13px; font-weight: 700; color: var(--tx1);
+  margin-bottom: 14px; font-family: 'Syne', sans-serif;
+}
+.week-bars { display: flex; align-items: flex-end; gap: 6px; height: 64px; }
+.week-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.week-bar-bg { width: 100%; border-radius: 6px; background: var(--sur3); position: relative; flex: 1; overflow: hidden; }
+.week-bar-fill {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: var(--green); border-radius: 6px;
+  transition: height 0.5s cubic-bezier(0.34,1.56,0.64,1);
+}
+.week-day { font-size: 10px; color: var(--tx3); font-family: 'DM Mono', monospace; }
+.week-bar-wrap.today .week-day { color: var(--red); font-weight: 700; }
+.log-section { padding: 0 16px; }
+.log-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 10px; color: var(--tx1); }
+.log-empty { font-size: 13px; color: var(--tx3); text-align: center; padding: 24px 0; }
+.log-item {
+  background: var(--sur1); border: 1px solid var(--bor1);
+  border-radius: 13px; padding: 12px 14px; margin-bottom: 8px;
+  display: flex; align-items: center; gap: 12px;
+}
+.log-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.log-body { flex: 1; }
+.log-text { font-size: 13px; color: var(--tx1); }
+.log-time { font-size: 11px; color: var(--tx3); margin-top: 2px; font-family: 'DM Mono', monospace; }
+.log-clear {
+  width: 100%; padding: 11px; background: none;
+  border: 1px solid var(--bor2); border-radius: 12px;
+  color: var(--tx3); font-size: 12px; cursor: pointer;
+  font-family: 'Noto Sans JP', sans-serif; transition: all 0.15s;
+  margin-top: 4px;
+}
+.log-clear:hover { color: var(--red); border-color: var(--red); }
+
+/* ══ IMPULSE MODAL ══ */
+.modal-bg {
+  position: fixed; inset: 0; z-index: 500;
+  background: rgba(0,0,0,0.6); backdrop-filter: blur(6px);
+  display: flex; align-items: flex-end; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.2s;
+}
+.modal-bg.open { opacity: 1; pointer-events: all; }
+.modal {
+  width: 100%; max-width: 480px;
+  background: var(--sur1); border-radius: 24px 24px 0 0;
+  border: 1px solid var(--bor2); padding: 24px 20px 36px;
+  transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.34,1.2,0.64,1);
+}
+.modal-bg.open .modal { transform: translateY(0); }
+.modal-handle { width: 40px; height: 4px; background: var(--bor3); border-radius: 99px; margin: 0 auto 20px; }
+.modal-title { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+.modal-sub { font-size: 13px; color: var(--tx2); margin-bottom: 14px; line-height: 1.6; }
+.impulse-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.imp-chip {
+  font-size: 13px; padding: 8px 14px; border-radius: 99px;
+  border: 1px solid var(--bor2); color: var(--tx2);
+  cursor: pointer; background: none; transition: all 0.15s;
+  font-family: 'Noto Sans JP', sans-serif;
+}
+.imp-chip.sel { background: var(--red-s); border-color: var(--red); color: var(--red); }
+.modal-btns { display: flex; gap: 10px; }
+.btn-primary {
+  flex: 1; padding: 13px; background: var(--red); border: none;
+  border-radius: 13px; color: #fff; font-size: 14px; font-weight: 700;
+  cursor: pointer; font-family: 'Noto Sans JP', sans-serif; transition: all 0.15s;
+}
+.btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+.btn-secondary {
+  padding: 13px 18px; background: none; border: 1px solid var(--bor2);
+  border-radius: 13px; color: var(--tx2); font-size: 14px;
+  cursor: pointer; font-family: 'Noto Sans JP', sans-serif; transition: all 0.15s;
+}
+.btn-secondary:hover { border-color: var(--bor3); }
+
+/* ══ FAB ══ */
+.fab {
+  position: fixed; bottom: 80px; right: calc(50% - 220px);
+  width: 52px; height: 52px; border-radius: 50%;
+  background: var(--red); border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; z-index: 150; box-shadow: 0 4px 20px rgba(232,64,26,0.4);
+  transition: all 0.2s;
+}
+.fab:hover { transform: scale(1.08); box-shadow: 0 6px 28px rgba(232,64,26,0.5); }
+.fab:active { transform: scale(0.96); }
+
+/* ══ TIMER OVERLAY ══ */
+.timer-overlay {
+  position: fixed; inset: 0; z-index: 400;
+  background: var(--bg); display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.2s;
+}
+.timer-overlay.open { opacity: 1; pointer-events: all; }
+.timer-label { font-size: 13px; color: var(--tx3); letter-spacing: 0.1em; text-transform: uppercase; font-family: 'Syne', sans-serif; margin-bottom: 16px; }
+.timer-display {
+  font-family: 'Syne', sans-serif; font-size: 72px; font-weight: 800;
+  letter-spacing: -0.04em; color: var(--tx1); margin-bottom: 8px;
+  line-height: 1;
+}
+.timer-context { font-size: 14px; color: var(--tx2); margin-bottom: 40px; text-align: center; max-width: 260px; line-height: 1.6; }
+.timer-ring {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 220px; height: 220px; pointer-events: none;
+}
+.timer-ring-wrap { position: relative; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+.timer-ring-inner { display: flex; flex-direction: column; align-items: center; }
+.timer-close {
+  margin-top: 16px; padding: 13px 32px; background: none;
+  border: 1px solid var(--bor2); border-radius: 13px;
+  color: var(--tx2); font-size: 14px; cursor: pointer;
+  font-family: 'Noto Sans JP', sans-serif; transition: all 0.15s;
+}
+.timer-close:hover { border-color: var(--bor3); color: var(--tx1); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="brand">Dopamine<em>·</em>Nudge</div>
+    <div class="topbar-right">
+      <div class="topdate" id="topdate"></div>
+      <div class="theme-btn" onclick="toggleTheme()" title="テーマ切替">
+        <div class="theme-thumb"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STREAK BAR -->
+  <div class="streak-bar">
+    <div class="streak-pill">
+      <div class="streak-dot"></div>
+      <span id="streak-num">0</span>日連続
+    </div>
+    <div class="streak-info" id="streak-info">今日チェックを完了してストリークを伸ばそう</div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- PANEL: NUDGE -->
+    <div class="panel active" id="panel-nudge">
+      <div class="sec-head">
+        <div class="sec-title">ナッジ一覧</div>
+        <div class="badge" style="background:var(--sur2);color:var(--tx2);" id="nudge-count"></div>
+      </div>
+      <div class="filter-wrap" id="filter-bar"></div>
+      <div class="nudge-wrap" id="nudge-list"></div>
+      <div style="height:8px;"></div>
+    </div>
+
+    <!-- PANEL: CHECK -->
+    <div class="panel" id="panel-check">
+      <div class="sec-head">
+        <div class="sec-title">今日のチェック</div>
+        <div class="badge" id="check-pts" style="background:var(--green-s);color:var(--green);"></div>
+      </div>
+      <div class="hero">
+        <div class="hero-nums">
+          <div class="hero-big" id="p-done">0</div>
+          <div class="hero-tot" id="p-tot">/6</div>
+        </div>
+        <div class="hero-msg" id="p-msg">今日の習慣を記録しよう</div>
+        <div class="prog-track"><div class="prog-fill" id="p-bar" style="width:0%"></div></div>
+      </div>
+      <div class="check-wrap" id="check-list"></div>
+      <button class="reset-btn" onclick="resetChecks()">リセット</button>
+      <div style="height:16px;"></div>
+    </div>
+
+    <!-- PANEL: SOS -->
+    <div class="panel" id="panel-sos">
+      <div class="sec-head">
+        <div class="sec-title" style="color:var(--red);">SOS 対処法</div>
+        <div class="badge" style="background:var(--red-s);color:var(--red);">即効</div>
+      </div>
+      <div class="sos-alert">
+        <div class="sos-al-icon">⚡</div>
+        <div class="sos-al-text"><strong>衝動が来た今</strong>、この順番で試してください。ステップ1〜2で多くの場合は収まります。タイマーボタンで計測できます。</div>
+      </div>
+      <div class="sos-list" id="sos-list"></div>
+      <div class="principle-card">
+        <div class="pr-label">覚えておく原則</div>
+        <div class="pr-body">衝動は<strong>平均90秒</strong>で自然に消える。その90秒を乗り越える手段がこのリストです。<br><br>意志力に頼らず、<strong>物理的に環境を変える</strong>ことが唯一確実な方法。</div>
+      </div>
+      <div style="height:16px;"></div>
+    </div>
+
+    <!-- PANEL: STATS -->
+    <div class="panel" id="panel-stats">
+      <div class="sec-head">
+        <div class="sec-title">統計</div>
+        <div class="badge" style="background:var(--blue-s);color:var(--blue);" id="stats-total"></div>
+      </div>
+      <div class="stats-grid" id="stats-grid"></div>
+      <div class="week-grid">
+        <div class="week-card">
+          <div class="week-title">過去7日間の達成率</div>
+          <div class="week-bars" id="week-bars"></div>
+        </div>
+      </div>
+      <div class="log-section">
+        <div class="log-title">衝動ログ</div>
+        <div id="log-list"></div>
+        <button class="log-clear" id="log-clear-btn" onclick="clearLog()" style="display:none;">ログをクリア</button>
+      </div>
+      <div style="height:16px;"></div>
+    </div>
+
+  </div><!-- /content -->
+
+  <!-- FAB: 衝動記録 -->
+  <button class="fab" onclick="openImpulseModal()" title="衝動を記録">⚡</button>
+
+  <!-- BOTTOM NAV -->
+  <nav class="nav">
+    <button class="nav-btn active" id="nav-nudge" onclick="switchTab('nudge')">
+      <div class="nav-icon">📋</div>
+      <div class="nav-label">ナッジ</div>
+    </button>
+    <button class="nav-btn" id="nav-check" onclick="switchTab('check')">
+      <div class="nav-icon">✅</div>
+      <div class="nav-label">チェック</div>
+    </button>
+    <button class="nav-btn" id="nav-sos" onclick="switchTab('sos')">
+      <div class="nav-icon">🆘</div>
+      <div class="nav-label">SOS</div>
+    </button>
+    <button class="nav-btn" id="nav-stats" onclick="switchTab('stats')">
+      <div class="nav-icon">📊</div>
+      <div class="nav-label">統計</div>
+    </button>
+  </nav>
+
+</div><!-- /app -->
+
+<!-- IMPULSE MODAL -->
+<div class="modal-bg" id="impulse-modal" onclick="handleModalBgClick(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">⚡ 衝動を記録する</div>
+    <div class="modal-sub">今感じている衝動を選んでください。記録することで前頭前皮質が起動し始めます。</div>
+    <div class="impulse-chips" id="imp-chips"></div>
+    <div class="modal-btns">
+      <button class="btn-secondary" onclick="closeImpulseModal()">キャンセル</button>
+      <button class="btn-primary" onclick="saveImpulse()">記録して SOS を見る</button>
+    </div>
+  </div>
+</div>
+
+<!-- TIMER OVERLAY -->
+<div class="timer-overlay" id="timer-overlay">
+  <div class="timer-label" id="timer-label">タイマー</div>
+  <div class="timer-ring-wrap">
+    <svg class="timer-ring" viewBox="0 0 220 220">
+      <circle cx="110" cy="110" r="96" fill="none" stroke="var(--sur3)" stroke-width="6"/>
+      <circle id="timer-arc" cx="110" cy="110" r="96" fill="none" stroke="var(--red)" stroke-width="6"
+        stroke-linecap="round" stroke-dasharray="603" stroke-dashoffset="0"
+        transform="rotate(-90 110 110)" style="transition: stroke-dashoffset 1s linear;"/>
+    </svg>
+    <div class="timer-ring-inner">
+      <div class="timer-display" id="timer-display">0:00</div>
+    </div>
+  </div>
+  <div class="timer-context" id="timer-context"></div>
+  <button class="timer-close" onclick="closeTimer()">閉じる</button>
+</div>
+
+<script>
+/* ══ DATA ══ */
+const NUDGES = [
+  { scene:'alcohol', sl:'お酒の後', e:'🍺', bg:'var(--amber-s)', ac:'var(--amber)',
+    t:'お酒後の決断禁止ルール',
+    d:'飲酒後はドーパミンが過剰分泌し、前頭前皮質の機能が一時的に低下します。重要な決断・メッセージ送信は翌朝まで保留するだけで後悔が激減します。',
+    a:'今すぐ「お酒後はメモ帳に書くだけ、送信は翌朝」とスマホのメモに書く' },
+  { scene:'alcohol', sl:'お酒の後', e:'💧', bg:'var(--blue-s)', ac:'var(--blue)',
+    t:'水を飲んで5分タイマー',
+    d:'衝動を感じたら水を一杯飲み、5分タイマーをセット。物理的な行動を挟むことで衝動の連鎖が切れます。',
+    a:'スマホのホーム画面に「水→5分タイマー」のショートカットを作る' },
+  { scene:'tired', sl:'疲れた時', e:'🛑', bg:'var(--red-s)', ac:'var(--red)',
+    t:'疲れ検知→スマホ裏返し',
+    d:'疲れた瞬間はSNSへ流れる最大のトリガー。「疲れた＝スマホを裏返す」を条件反射として身につける。',
+    a:'スマホの裏面に「疲れてる？」のシールを貼る（物理的リマインダー）' },
+  { scene:'tired', sl:'疲れた時', e:'😴', bg:'var(--purple-s)', ac:'var(--purple)',
+    t:'就寝時刻アラームを設定',
+    d:'ドーパミン受容体は睡眠中にしか回復しない。就寝時刻を固定するだけで翌日の自制力が大幅改善します。',
+    a:'今すぐ毎日の就寝アラームを設定する（例：23:30）' },
+  { scene:'music', sl:'音楽の後', e:'🎵', bg:'var(--purple-s)', ac:'var(--purple)',
+    t:'音楽後の無音10分ルール',
+    d:'長時間の音楽はドーパミンを過剰分泌させ受容体を鈍化させます。聴き終わったら10分の無音でリセット。',
+    a:'音楽アプリに「終わったら10分無音」とリマインダーを設定する' },
+  { scene:'music', sl:'音楽の後', e:'⏱️', bg:'var(--green-s)', ac:'var(--green)',
+    t:'1時間ごとに5分休憩',
+    d:'1時間ごとに5分の休憩を入れるだけで受容体の鈍化を防げます。完全に止める必要はない。',
+    a:'定期リマインダー「音楽1時間タイマー」を今すぐ設定する' },
+  { scene:'sns', sl:'SNS誘惑', e:'📵', bg:'var(--red-s)', ac:'var(--red)',
+    t:'SNSをホーム画面から消す',
+    d:'視界に入るだけで衝動が起きる。2ページ目以降に移動するだけでアクセス頻度が大幅に下がります。',
+    a:'SNSアプリを今すぐホーム画面の2ページ目に移動する（1分で完了）' },
+  { scene:'sns', sl:'SNS誘惑', e:'🔕', bg:'var(--amber-s)', ac:'var(--amber)',
+    t:'SNS通知をすべてオフ',
+    d:'通知はドーパミンの最強トリガー。バッジ含め全オフにすると衝動的アクセスが激減します。',
+    a:'設定→通知→SNSアプリ→すべてオフ（今すぐ実行）' },
+  { scene:'focus', sl:'集中力不足', e:'🧠', bg:'var(--blue-s)', ac:'var(--blue)',
+    t:'25分タイマーで作業を区切る',
+    d:'集中力が低い状態で長時間取り組んでも効果なし。25分作業＋5分休憩のリズムが前頭前皮質を保護します。',
+    a:'今すぐ「25分タイマー」をセットして作業を始める' },
+  { scene:'focus', sl:'集中力不足', e:'✍️', bg:'var(--green-s)', ac:'var(--green)',
+    t:'「今日やること1つ」だけ書く',
+    d:'集中力が低い時にタスクリストを見ると前頭前皮質が過負荷に。一番重要な1つだけに絞る。',
+    a:'メモ帳を開いて「今日これだけ」と書き、それ以外を視界から消す' },
+  { scene:'general', sl:'基本習慣', e:'🏃', bg:'var(--teal-s)', ac:'var(--teal)',
+    t:'朝の20分ウォーキング',
+    d:'起床後の有酸素運動はドーパミン受容体の感受性を改善し、その日の自制力全体を底上げします。',
+    a:'明日の朝、起きたら靴を履く前に玄関を出る。ルートは決めなくていい' },
+  { scene:'general', sl:'基本習慣', e:'🚿', bg:'var(--teal-s)', ac:'var(--teal)',
+    t:'冷水シャワー30秒',
+    d:'冷水（15〜20℃以下）を30秒浴びるとドーパミンが急増し、かつ数時間持続するという研究があります。',
+    a:'今日のシャワーの最後30秒だけ冷水にする（まず3秒から試す）' },
+];
+
+const CHECKS = [
+  { id:'sleep',    l:'7時間以上寝た',               s:'受容体回復の最重要条件', pts:25 },
+  { id:'exercise', l:'20分以上体を動かした',         s:'受容体の感受性が上がる', pts:20 },
+  { id:'silent',   l:'意図的な無刺激時間を作った',   s:'高刺激後のリセット', pts:15 },
+  { id:'water',    l:'水を十分に飲んだ',             s:'衝動の応急処置', pts:10 },
+  { id:'notif',    l:'SNS通知をオフにしている',      s:'環境設計の基本', pts:15 },
+  { id:'nodecide', l:'疲れた後に重要な決断をしなかった', s:'前頭前皮質を守る', pts:15 },
+];
+
+const SOS = [
+  { n:'01', t:'水を飲んでその場を離れる',
+    d:'まず水を一杯飲む。そしてスマホ・PC・その場所から物理的に離れる。環境を変えるだけで衝動の70%は消える。',
+    time:'1〜2分', sec:120 },
+  { n:'02', t:'4-7-8呼吸を1セット',
+    d:'4秒吸う → 7秒止める → 8秒かけて吐く。これを1セット行うだけで前頭前皮質が再起動し始める。',
+    time:'約20秒', sec:20 },
+  { n:'03', t:'外に出て5分歩く',
+    d:'歩くという単純な有酸素運動がドーパミン受容体の感受性を即座に回復させる。外の空気が判断力を戻す。',
+    time:'5分', sec:300 },
+  { n:'04', t:'「なぜしたいか」を紙に書く',
+    d:'衝動を言語化すると前頭前皮質が強制的に起動する。書き終わる頃には衝動の強度が半減している。',
+    time:'3〜5分', sec:300 },
+];
+
+const IMPULSES = ['お酒を飲んだ後','疲れた・眠い','音楽を長時間聴いた','SNSを見たくなった','集中できない','誘惑がある','夜遅い','その他'];
+const SCENES_LIST = [
+  { id:'all', l:'全て' },
+  { id:'alcohol', l:'🍺 お酒の後' },
+  { id:'tired', l:'😮‍💨 疲れた時' },
+  { id:'music', l:'🎵 音楽の後' },
+  { id:'sns', l:'📱 SNS誘惑' },
+  { id:'focus', l:'🧠 集中力不足' },
+  { id:'general', l:'✨ 基本習慣' },
+];
+
+/* ══ STATE ══ */
+const TODAY = new Date().toDateString();
+let state = {
+  theme: 'dark',
+  activeScene: 'all',
+  checks: {},
+  streak: 0,
+  weekData: {},
+  impulseLog: [],
+  ...JSON.parse(localStorage.getItem('dn_state') || '{}')
+};
+// reset checks if new day
+if (state.lastDate !== TODAY) {
+  if (state.lastDate) {
+    const done = CHECKS.filter(c => state.checks[c.id]).length;
+    const pct = done / CHECKS.length;
+    state.weekData = state.weekData || {};
+    state.weekData[state.lastDate] = pct;
+    if (pct >= 0.8) state.streak = (state.streak || 0) + 1;
+    else state.streak = 0;
+  }
+  state.checks = {};
+  state.lastDate = TODAY;
+}
+let selectedImpulse = null;
+let timerInterval = null;
+let timerTotal = 0;
+let timerRemain = 0;
+
+function save() { localStorage.setItem('dn_state', JSON.stringify(state)); }
+
+/* ══ INIT ══ */
+function init() {
+  const d = new Date();
+  document.getElementById('topdate').textContent =
+    d.getFullYear() + '.' + String(d.getMonth()+1).padStart(2,'0') + '.' + String(d.getDate()).padStart(2,'0');
+  applyTheme(state.theme);
+  renderFilters();
+  renderNudges();
+  renderChecks();
+  renderSOS();
+  renderStats();
+  renderStreak();
+}
+
+/* ══ THEME ══ */
+function toggleTheme() {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  applyTheme(state.theme);
+  save();
+}
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  state.theme = t;
+}
+
+/* ══ TAB ══ */
+function switchTab(tab) {
+  ['nudge','check','sos','stats'].forEach(t => {
+    document.getElementById('panel-' + t).classList.toggle('active', t === tab);
+    document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+  });
+  if (tab === 'stats') renderStats();
+}
+
+/* ══ STREAK ══ */
+function renderStreak() {
+  document.getElementById('streak-num').textContent = state.streak || 0;
+  const done = CHECKS.filter(c => state.checks[c.id]).length;
+  document.getElementById('streak-info').textContent = done >= CHECKS.length
+    ? '今日の習慣完了！ストリーク継続中' : `あと ${CHECKS.length - done} 項目でストリーク継続`;
+}
+
+/* ══ NUDGE ══ */
+function renderFilters() {
+  document.getElementById('filter-bar').innerHTML = SCENES_LIST.map(s =>
+    `<button class="chip ${s.id === state.activeScene ? 'on' : ''}" onclick="filterScene('${s.id}')">${s.l}</button>`
+  ).join('');
+}
+function filterScene(sc) {
+  state.activeScene = sc;
+  renderFilters();
+  renderNudges();
+}
+function renderNudges() {
+  const filtered = state.activeScene === 'all' ? NUDGES : NUDGES.filter(n => n.scene === state.activeScene);
+  document.getElementById('nudge-count').textContent = filtered.length + '件';
+  document.getElementById('nudge-list').innerHTML = filtered.map(n => `
+    <div class="nudge-card">
+      <div class="nc-top">
+        <div class="nc-icon" style="background:${n.bg};">${n.e}</div>
+        <div><div class="nc-scene">${n.sl}</div><div class="nc-title">${n.t}</div></div>
+      </div>
+      <div class="nc-desc">${n.d}</div>
+      <div class="nc-action" style="background:${n.bg};">
+        <div class="nc-action-tag" style="color:${n.ac};">今すぐ</div>
+        <div class="nc-action-body">${n.a}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ══ CHECK ══ */
+function renderChecks() {
+  const done = CHECKS.filter(c => state.checks[c.id]).length;
+  const tot = CHECKS.length;
+  const pts = CHECKS.filter(c => state.checks[c.id]).reduce((a, c) => a + c.pts, 0);
+  const maxPts = CHECKS.reduce((a, c) => a + c.pts, 0);
+  document.getElementById('p-done').textContent = done;
+  document.getElementById('p-tot').textContent = '/' + tot;
+  document.getElementById('p-bar').style.width = (done / tot * 100) + '%';
+  document.getElementById('check-pts').textContent = pts + '/' + maxPts + 'pt';
+  const msgs = ['今日の習慣を記録しよう','いいスタート！','順調です','もう少し！','ほぼ完璧！','すばらしい！','今日は完璧！'];
+  document.getElementById('p-msg').textContent = msgs[Math.min(done, msgs.length - 1)];
+  document.getElementById('check-list').innerHTML = CHECKS.map(c => `
+    <div class="ci ${state.checks[c.id] ? 'done' : ''}" onclick="toggleCheck('${c.id}')">
+      <div class="ci-box"><div class="ci-tick"></div></div>
+      <div class="ci-body">
+        <div class="ci-label">${c.l}</div>
+        <div class="ci-sub">${c.s}</div>
+      </div>
+      <div class="ci-pts">${c.pts}pt</div>
+    </div>
+  `).join('');
+  renderStreak();
+}
+function toggleCheck(id) {
+  state.checks[id] = !state.checks[id];
+  save();
+  renderChecks();
+}
+function resetChecks() {
+  state.checks = {};
+  save();
+  renderChecks();
+}
+
+/* ══ SOS ══ */
+function renderSOS() {
+  document.getElementById('sos-list').innerHTML = SOS.map((s, i) => `
+    <div class="sos-card">
+      <div class="sos-num">${s.n}</div>
+      <div class="sos-body">
+        <div class="sos-title">${s.t}</div>
+        <div class="sos-desc">${s.d}</div>
+        <div class="sos-footer">
+          <div class="sos-time">⏱ ${s.time}</div>
+          <button class="timer-btn" id="tbtn-${i}" onclick="startTimer(${i})">タイマー開始</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+function startTimer(idx) {
+  const s = SOS[idx];
+  timerTotal = s.sec;
+  timerRemain = s.sec;
+  document.getElementById('timer-label').textContent = s.t;
+  document.getElementById('timer-context').textContent = s.d;
+  updateTimerDisplay();
+  document.getElementById('timer-overlay').classList.add('open');
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    timerRemain--;
+    updateTimerDisplay();
+    if (timerRemain <= 0) { clearInterval(timerInterval); }
+  }, 1000);
+}
+function updateTimerDisplay() {
+  const m = Math.floor(timerRemain / 60);
+  const s = timerRemain % 60;
+  document.getElementById('timer-display').textContent = m + ':' + String(s).padStart(2,'0');
+  const circ = 2 * Math.PI * 96;
+  const offset = circ * (1 - timerRemain / timerTotal);
+  document.getElementById('timer-arc').style.strokeDashoffset = offset;
+}
+function closeTimer() {
+  clearInterval(timerInterval);
+  document.getElementById('timer-overlay').classList.remove('open');
+}
+
+/* ══ IMPULSE MODAL ══ */
+function openImpulseModal() {
+  selectedImpulse = null;
+  document.getElementById('imp-chips').innerHTML = IMPULSES.map(imp =>
+    `<button class="imp-chip" onclick="selectImpulse(this,'${imp}')">${imp}</button>`
+  ).join('');
+  document.getElementById('impulse-modal').classList.add('open');
+}
+function closeImpulseModal() {
+  document.getElementById('impulse-modal').classList.remove('open');
+}
+function handleModalBgClick(e) {
+  if (e.target === document.getElementById('impulse-modal')) closeImpulseModal();
+}
+function selectImpulse(el, val) {
+  document.querySelectorAll('.imp-chip').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+  selectedImpulse = val;
+}
+function saveImpulse() {
+  if (!selectedImpulse) return;
+  const now = new Date();
+  const timeStr = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+  state.impulseLog = state.impulseLog || [];
+  state.impulseLog.unshift({ text: selectedImpulse, time: timeStr, date: now.toDateString() });
+  if (state.impulseLog.length > 50) state.impulseLog.pop();
+  save();
+  closeImpulseModal();
+  switchTab('sos');
+}
+
+/* ══ STATS ══ */
+function renderStats() {
+  const done = CHECKS.filter(c => state.checks[c.id]).length;
+  const pts = CHECKS.filter(c => state.checks[c.id]).reduce((a, c) => a + c.pts, 0);
+  const logCount = (state.impulseLog || []).length;
+  const todayLog = (state.impulseLog || []).filter(l => l.date === TODAY).length;
+
+  document.getElementById('stats-total').textContent = '総記録 ' + logCount + '件';
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-label">連続日数</div>
+      <div class="stat-val" style="color:var(--amber);">${state.streak || 0}</div>
+      <div class="stat-sub">日ストリーク</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">今日のポイント</div>
+      <div class="stat-val" style="color:var(--green);">${pts}</div>
+      <div class="stat-sub">/ ${CHECKS.reduce((a,c)=>a+c.pts,0)}pt</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">今日の衝動記録</div>
+      <div class="stat-val" style="color:var(--red);">${todayLog}</div>
+      <div class="stat-sub">件記録</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">チェック達成</div>
+      <div class="stat-val" style="color:var(--blue);">${done}</div>
+      <div class="stat-sub">/ ${CHECKS.length}項目</div>
+    </div>
+  `;
+
+  // Week bars
+  const days = ['月','火','水','木','金','土','日'];
+  const todayDow = (new Date().getDay() + 6) % 7;
+  const bars = days.map((d, i) => {
+    const offset = (i - todayDow + 7) % 7;
+    const dt = new Date(); dt.setDate(dt.getDate() - offset);
+    const key = dt.toDateString();
+    const pct = i === todayDow ? (done / CHECKS.length) : (state.weekData && state.weekData[key] !== undefined ? state.weekData[key] : null);
+    const h = pct !== null ? Math.max(4, Math.round(pct * 100)) : 0;
+    const isToday = i === todayDow;
+    return `<div class="week-bar-wrap ${isToday ? 'today' : ''}">
+      <div class="week-bar-bg">
+        <div class="week-bar-fill" style="height:${h}%;${isToday?'background:var(--red);':''}"></div>
+      </div>
+      <div class="week-day">${d}</div>
+    </div>`;
+  });
+  document.getElementById('week-bars').innerHTML = bars.join('');
+
+  // Log
+  const logs = state.impulseLog || [];
+  const logEl = document.getElementById('log-list');
+  if (logs.length === 0) {
+    logEl.innerHTML = '<div class="log-empty">衝動ログはまだありません<br>⚡ボタンで記録できます</div>';
+    document.getElementById('log-clear-btn').style.display = 'none';
+  } else {
+    const colors = {'お酒を飲んだ後':'var(--amber)','疲れた・眠い':'var(--purple)','SNSを見たくなった':'var(--red)','音楽を長時間聴いた':'var(--blue)','集中できない':'var(--teal)'};
+    logEl.innerHTML = logs.slice(0, 20).map(l => `
+      <div class="log-item">
+        <div class="log-dot" style="background:${colors[l.text] || 'var(--tx3)'};"></div>
+        <div class="log-body">
+          <div class="log-text">${l.text}</div>
+          <div class="log-time">${l.date === TODAY ? '今日' : l.date} ${l.time}</div>
+        </div>
+      </div>
+    `).join('');
+    document.getElementById('log-clear-btn').style.display = 'block';
+  }
+}
+function clearLog() {
+  state.impulseLog = [];
+  save();
+  renderStats();
+}
+
+init();
+</script>
+</body>
+</html>

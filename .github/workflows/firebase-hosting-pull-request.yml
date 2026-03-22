@@ -1,0 +1,25 @@
+# PR ごとにプレビュー用チャンネルへデプロイ（オプション）
+name: Deploy to Firebase Hosting (preview)
+on: pull_request
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  preview:
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Sync app HTML to public/
+        run: cp index.html public/index.html
+
+      - name: Deploy preview channel
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_TODO_OS_42B7C }}
+          projectId: todo-os-42b7c
